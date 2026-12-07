@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Speak Up</title>
+<style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: one phone-width column; the lesson path is a zig-zag of speech bubbles */
+:root{--bg:#f3f5ff;--card:#fff;--ink:#1d1b4b;--soft:#5d5b86;--line:#d9dcf5;--main:#5b45e0;--main-d:#3d2bb0;--on:#fff;--sun:#ffc63d;--good:#087a55;--good-bg:#d8f6e9;--bad:#b3234a;--bad-bg:#ffe0e8;
+--disp:Fredoka,system-ui,sans-serif;--body:Nunito,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121129;--card:#1c1a3d;--ink:#eeedff;--soft:#aaa8d4;--line:#343163;--main:#8b78ff;--main-d:#5a46cc;--on:#100e2b;--sun:#ffc63d;--good:#6fe3b5;--good-bg:#123d31;--bad:#ff9db4;--bad-bg:#4a1a2c;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121129;--card:#1c1a3d;--ink:#eeedff;--soft:#aaa8d4;--line:#343163;--main:#8b78ff;--main-d:#5a46cc;--on:#100e2b;--sun:#ffc63d;--good:#6fe3b5;--good-bg:#123d31;--bad:#ff9db4;--bad-bg:#4a1a2c;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.45 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 40px}
+#app{max-width:460px;margin:0 auto}
+h1,h2,h3{font-family:var(--disp);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:30px}h2{font-size:23px}h3{font-size:18px}
+p{margin:0}.soft{color:var(--soft)}
+button{font:700 17px var(--body);color:var(--ink);cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.stats{display:flex;gap:8px;justify-content:space-between;margin-bottom:18px}
+.stat{flex:1;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px;text-align:center;font:600 16px var(--disp)}
+.stat small{display:block;font:700 12px var(--body);color:var(--soft)}
+.unit{background:var(--main);color:var(--on);border-radius:20px;padding:14px 18px;margin:26px 0 14px}
+.unit p{font-size:14px}
+.node{display:flex;align-items:center;gap:12px;width:74%;margin:0 0 16px;background:none;border:0;padding:0;text-align:left}
+.node:nth-of-type(even){margin-left:26%;flex-direction:row-reverse;text-align:right}
+.bub{position:relative;flex:none;width:72px;height:62px;border-radius:26px;background:var(--sun);color:#1d1b4b;display:grid;place-items:center;font:700 24px var(--disp);box-shadow:0 6px 0 #c9921a;margin-bottom:8px}
+.bub:after{content:"";position:absolute;bottom:-9px;left:14px;border:9px solid transparent;border-top-color:var(--sun);border-bottom:0;border-left-width:2px}
+.node.done .bub{background:#35d6a0;box-shadow:0 6px 0 #1c9a70}.node.done .bub:after{border-top-color:#35d6a0}
+.node:disabled{cursor:default}.node:disabled .bub{background:var(--line);color:var(--soft);box-shadow:none}.node:disabled .bub:after{border-top-color:var(--line)}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:14px;background:var(--main);color:var(--on);box-shadow:0 5px 0 var(--main-d);margin-top:18px}
+.btn:disabled{background:var(--line);color:var(--soft);box-shadow:none;cursor:default}
+.link{background:none;border:0;color:var(--soft);padding:10px;text-decoration:underline;font-size:15px}
+.top{display:flex;gap:12px;align-items:center;margin-bottom:20px}
+.bar{flex:1;height:14px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sun);transition:width .3s}
+.x{background:none;border:0;font-size:26px;color:var(--soft);padding:0 4px}
+.say{background:var(--card);border:2px solid var(--line);border-radius:22px 22px 22px 4px;padding:14px 16px;margin:14px 0}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:15px;padding:12px 14px;margin-top:10px;font-weight:700}
+.opt.sel{border-color:var(--main);box-shadow:inset 0 0 0 2px var(--main)}
+.opt:disabled{cursor:default}
+.opt.gone{opacity:.35}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;margin-top:12px}
+.tiles .opt{width:auto;margin:0}
+.answer{border-bottom:3px dashed var(--line);padding-bottom:10px}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-top:8px}.pairs .opt{font-size:15px;height:calc(100% - 10px)}
+.fb{border-radius:18px;padding:14px 16px;margin-top:18px}.fb.ok{background:var(--good-bg);color:var(--good)}.fb.no{background:var(--bad-bg);color:var(--bad)}
+.timer{font:700 56px var(--disp);text-align:center;font-variant-numeric:tabular-nums;margin-top:14px}
+textarea{width:100%;font:500 16px var(--body);background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:12px;min-height:90px;margin-top:12px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:14px}
+.nav{display:flex;gap:6px;margin-bottom:16px}.nav button{flex:1;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 2px;font-size:13px}.nav button.on{background:var(--main);border-color:var(--main);color:var(--on)}
+.stat{min-width:0;font-size:15px}
+.item{display:flex;gap:12px;align-items:center;justify-content:space-between}.item>div{min-width:0}.item p{font-size:14px}
+.buy{flex:none;border:0;border-radius:12px;padding:10px 12px;background:var(--sun);color:#1d1b4b;font-size:14px}.buy:disabled{background:var(--line);color:var(--soft);cursor:default}
+.sec{margin-top:26px}
+.say{white-space:pre-wrap;overflow-wrap:anywhere}.say.me{background:var(--main);color:var(--on);border-color:var(--main);border-radius:22px 22px 4px 22px;margin-left:15%}
+input,select{width:100%;font:500 16px var(--body);background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+input:focus-visible,select:focus-visible{outline:3px solid var(--sun)}
+:root[data-skin=sea]{--main:light-dark(#08706e,#4fd3cf);--main-d:light-dark(#05504f,#278f8c)}
+:root[data-skin=berry]{--main:light-dark(#b0246a,#ff82bb);--main-d:light-dark(#7e1349,#b84a7f)}
+:root[data-skin=forest]{--main:light-dark(#2c6b2f,#83d686);--main-d:light-dark(#1b491e,#4c944f)}
+
+body{background:radial-gradient(circle at 12% 8%,color-mix(in srgb,var(--main) 18%,transparent),transparent 40%),radial-gradient(circle at 92% 45%,color-mix(in srgb,#ff5c8a 14%,transparent),transparent 40%),var(--bg);padding-bottom:110px}
+.hud{background:linear-gradient(135deg,color-mix(in srgb,var(--main-d) 75%,#000),color-mix(in srgb,var(--main-d) 70%,#c0267a));color:#fff;border-radius:26px;padding:16px;margin-bottom:16px;box-shadow:0 8px 0 color-mix(in srgb,var(--main-d) 45%,#000)}
+.hud p{font-size:14px}
+.hrow{display:flex;gap:12px;align-items:center}.grow{flex:1;min-width:0}
+.lvl{flex:none;width:66px;height:66px;border-radius:50%;background:var(--sun);color:#1d1b4b;display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;font:700 28px/1 var(--disp);border:4px solid #fff}
+.lvl small{font:800 10px var(--body)}
+.snd{align-self:flex-start;background:#ffffff2b;border:0;border-radius:50%;width:38px;height:38px;padding:0}
+.meter{height:14px;background:#00000059;border-radius:9px;overflow:hidden;margin:6px 0 3px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#ffc63d,#ff7a59);border-radius:9px;animation:grow .8s ease-out}
+.stats{margin:14px 0 0;gap:6px}
+.stat{background:#fff;color:#1d1b4b;border:0;box-shadow:0 4px 0 #0000004d;font-size:18px;padding:6px 2px}.stat .ico{display:block;font-size:20px}.stat b{display:block}.stat small{color:#5d5b86}
+.pip{display:flex;gap:12px;align-items:center;margin:20px 0 0}.pip .say{flex:1;margin:0;font-weight:800}
+.face{flex:none;position:relative;width:62px;height:56px;border-radius:50% 50% 50% 8px;background:#ff5c8a;animation:float 2.4s ease-in-out infinite}
+.face i{position:absolute;top:17px;left:17px;width:9px;height:12px;border-radius:50%;background:#1d1b4b}.face i+i{left:36px}
+.face u{position:absolute;left:22px;top:33px;width:18px;height:9px;background:#1d1b4b;border-radius:0 0 18px 18px}
+.goal{display:flex;gap:14px;align-items:center}
+.ring{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--disp);background:radial-gradient(var(--card) 56%,transparent 58%),conic-gradient(#ff7a59 var(--p),var(--line) 0)}
+.unit{box-shadow:0 6px 0 #0000002e;color:#fff}.tag{font:800 12px var(--body);letter-spacing:.08em}
+.u0{background:linear-gradient(120deg,#5b45e0,#8a2fc9)}.u1{background:linear-gradient(120deg,#c2255c,#a8359a)}.u2{background:linear-gradient(120deg,#0b7285,#1c5fb8)}.u3{background:linear-gradient(120deg,#b54708,#b02a37)}.u4{background:linear-gradient(120deg,#08734f,#0b6b78)}
+.bub{width:80px;height:70px;font-size:28px}
+.node:not(:disabled):active .bub{transform:translateY(5px);box-shadow:0 1px 0 #00000040}
+.node.next .bub{background:#ff5c8a;box-shadow:0 7px 0 #b82e57;animation:bounce 1.3s ease-in-out infinite}.node.next .bub:after{border-top-color:#ff5c8a}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;justify-content:center;background:var(--card);border-top:2px solid var(--line);padding:8px max(10px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+.nav button{max-width:115px;border-color:transparent}
+.item{box-shadow:0 5px 0 var(--line)}
+.btn:active:not(:disabled),.opt:active:not(:disabled),.buy:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+.bar{height:18px}.bar i{background:linear-gradient(90deg,#ffc63d,#ff5c8a);transition:width .5s}
+.opt{animation:pop .3s ease-out}
+.fb{animation:pop .35s ease-out}
+.combo{text-align:center;font:700 20px var(--disp);margin:-8px 0 12px;animation:pop .45s ease-out}
+.hearts.shake{animation:shake .45s}
+.trophy{font-size:96px;text-align:center;animation:float 2s ease-in-out infinite}.center{text-align:center}.center+p{text-align:center}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.confetti i{position:absolute;top:-16px;width:9px;height:15px;border-radius:2px;animation:fall 1.7s ease-in forwards}
+.pet{flex:none}.pip .pet{animation:float 2.4s ease-in-out infinite}.trophy.pet{margin:0 auto}
+.pets{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.pets .opt{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:14px}.pets .opt:disabled{opacity:.55}
+.premium{border-color:#e0a100;border-width:3px}
+.count{text-align:center}.count b{display:block;font:700 46px var(--disp)}
+.rank{display:flex;gap:10px;align-items:center;font-size:15px}.rank.mine{border-color:var(--main);border-width:3px}.rank b{flex:none}
+.nav button{font-size:12px;min-width:0}
+:root[data-skin=gold]{--main:light-dark(#8a5a00,#ffd36b);--main-d:light-dark(#6b4500,#a8780f)}
+.ad{border-style:dashed}.ad small{font:800 11px var(--body);letter-spacing:.08em;color:var(--soft)}.ad .buy{margin-top:8px}.hud.center p{text-align:center}
+.owner{margin-bottom:4px}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(720deg)}}
+@keyframes bounce{50%{transform:translateY(-9px)}}
+@keyframes float{50%{transform:translateY(-6px) rotate(-3deg)}}
+@keyframes pop{from{transform:scale(.85);opacity:.4}}
+@keyframes grow{from{width:0}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<main id="app"></main>
+<script>
+// c: [type, prompt, scene, options(first is correct), why]
+const C=(q,s,o,w)=>({t:'c',q,s,o,w});
+const B=(q,s,a,x,w)=>({t:'b',q,s,a,x,w});
+const M=(q,p)=>({t:'m',q,p});
+const S=(q,s,tip)=>({t:'s',q,s,tip});
+const UNITS=[
+{n:'Breaking the ice',d:'Start a chat without overthinking it',l:[
+{n:'Saying hi',mission:'Say hi to one person you don’t usually talk to.',e:[
+C('What’s the best opener?','You’re waiting next to someone from your class or work. You’ve never really talked.',['“Hey, I’m Sam. How are you finding it so far?”','“You probably don’t want to talk, but hi.”','Stare at your phone and hope they start.'],'A name plus an easy question gives them something to answer.'),
+B('Build a friendly opener','Someone is wearing a band T-shirt you like.',['I','love','your','shirt,','are','you','a','fan?'],['whatever','boring'],'A real compliment and a question is an easy start.'),
+C('Which question keeps the door open?','You want more than a one-word answer.',['“What did you get up to this weekend?”','“Good weekend?”','“Weekends are short, aren’t they.”'],'“What” and “how” questions invite a story.'),
+S('Say your hello out loud','“Hi, I’m ___. I don’t think we’ve properly met.”','Relax your shoulders, look up, and don’t rush your name.')]},
+{n:'Keep it going',mission:'Ask someone one follow-up question about something they said.',e:[
+C('Pick the follow-up','Friend: “I started learning guitar.”',['“Nice! What song are you trying first?”','“I’ve played for years.”','“Cool.”'],'Follow what they said before moving to yourself.'),
+M('Match the reply to the news',[['“I failed my test.”','“Oh no. How are you feeling?”'],['“I got the part!”','“Yes! Tell me everything.”'],['“We’re moving house.”','“Big change. Where to?”'],['“I’m so tired.”','“Rough week?”']]),
+C('The chat goes quiet. What now?','There’s been a few seconds of silence.',['Pick up something from earlier: “So how did that match go?”','Apologise for being boring.','Walk off without a word.'],'Pauses are normal. Going back to an earlier topic works well.'),
+S('Practise a follow-up','“Oh really? How did you get into that?”','Sound curious. Let your voice go up and down.')]}]},
+{n:'Being a good friend',d:'Listen well and show up',l:[
+{n:'Listening',mission:'Let someone finish talking before you reply, all day.',e:[
+C('What helps most first?','Your friend says: “Everything’s going wrong today.”',['“That sounds really hard. What happened?”','“Just don’t think about it.”','“Mine was worse.”'],'Showing you’ve heard them comes before advice.'),
+B('Ask what they need','Your friend has been venting.',['Do','you','want','ideas','or','just','to','talk?'],['cheer','up'],'Asking saves you from guessing wrong.'),
+C('Spot the good listener','',['Puts the phone down and says “So you felt left out?”','Nods while scrolling.','Finishes their sentences.'],'Attention and checking you understood show you care.')]},
+{n:'Making plans',mission:'Invite someone to do one small, specific thing.',e:[
+C('Which invite is easiest to say yes to?','You want to hang out with a newer friend.',['“Want to get lunch on Friday?”','“We should hang out sometime.”','“You never want to do anything, do you?”'],'A clear activity and day makes it real.'),
+C('They say they can’t. Best reply?','“Sorry, I’m busy Friday.”',['“No worries. Would next week work?”','“Fine, forget it.”','Send five more messages asking why.'],'One no to one day isn’t a no to you. If they keep passing, give them space.'),
+B('Build an invite','',['Want','to','walk','home','together','tomorrow?'],['never','maybe'],'Short, specific and friendly.')]}]},
+{n:'Speaking up',d:'Say what you think, kindly and clearly',l:[
+{n:'Three styles',mission:'Share one opinion today, even a small one like what to eat.',e:[
+C('Which one is assertive?','Someone keeps talking over you.',['“Hang on, I’d like to finish my point.”','Go quiet and give up.','“Shut up, you always do this!”'],'Assertive is clear and calm. Not silent, not attacking.'),
+M('Match style to example',[['Passive','“Whatever you want, I don’t mind.” (but you do)'],['Aggressive','“Your idea is stupid.”'],['Assertive','“I see it differently. Can I explain?”']]),
+B('Build an “I” statement','A friend is always late.',['I','feel','frustrated','when','I’m','left','waiting.'],['you','always'],'“I feel… when…” describes the problem without blaming.'),
+S('Say it steadily','“I’ve got a different idea. Can I share it?”','Speak a bit slower and louder than feels natural.')]},
+{n:'Asking for help',mission:'Ask one question you’ve been holding back.',e:[
+C('Best way to ask?','You didn’t understand the instructions.',['“Could you go over the second step again?”','“Sorry, I’m so stupid, never mind.”','Guess and hope.'],'Naming the exact part makes it easy to help you.'),
+B('Build the request','',['Can','you','help','me','with','this?'],['sorry','useless'],'No apology needed for asking.'),
+C('Something serious is going on','Someone is hurting or threatening you or a friend.',['Tell an adult or someone you trust, even if you were asked to keep it secret.','Handle it completely alone.','Wait and see for a few months.'],'Getting help is not snitching. In an emergency, call your local emergency number.')]}]},
+{n:'Boundaries',d:'Say no without feeling awful',l:[
+{n:'Saying no',mission:'Practise “No thanks” once without adding an excuse.',e:[
+C('Pick the clear, kind no','“Can I copy your homework?”',['“No, I’m not comfortable with that. I can explain question one.”','“Umm… maybe… I don’t know…”','“Get lost.”'],'A clear no can still be warm.'),
+C('They push again','“Come on, if you were really my friend you would.”',['“I am your friend, and it’s still a no.”','“OK, fine.”','Write a long apology.'],'You can repeat your answer. You don’t owe a new reason each time.'),
+B('Build a polite no','',['Thanks','for','asking,','but','I’ll','pass.'],['guess','whatever'],'Thank, then decline.'),
+S('Say your no out loud','“No, I don’t want to do that.”','Steady voice, and let it end there. No nervous laugh.')]}]},
+{n:'Fixing fall-outs',d:'Disagree, apologise and repair',l:[
+{n:'Saying sorry',mission:'Think of one thing to own up to or thank someone for.',e:[
+C('Which is a real apology?','You forgot your friend’s birthday.',['“I’m sorry I forgot. Can I make it up to you Saturday?”','“Sorry you’re upset.”','“I’m sorry, but you forget stuff too.”'],'Own what you did, then offer to repair it, with no “but”.'),
+C('A friend upset you. First step?','They made a joke about you in front of others.',['Talk privately: “That joke stung.”','Post about them.','Ignore them forever.'],'Private and specific gives them a chance to fix it.'),
+B('Build a repair line','',['Can','we','talk','about','what','happened?'],['your','fault'],'An invitation lowers defences.')]}]},
+{n:'Confidence',d:'Nerves are fine. Do it anyway',l:[
+{n:'Calm the nerves',mission:'Do one slightly scary social thing and notice how it went.',e:[
+C('Kinder self-talk','You stumbled over your words.',['“Everyone does that. I still said it.”','“I’m so embarrassing.”','“I’m never speaking again.”'],'Talk to yourself like you would to a friend.'),
+C('Before speaking to a group','Your heart is racing.',['Breathe out slowly and know your first sentence.','Memorise every word and panic if you slip.','Talk as fast as possible.'],'A long breath out and a ready first line get you started.'),
+S('Introduce yourself to a room','“Hi everyone, I’m ___, and one thing I enjoy is ___.”','Stand tall, pick one friendly face, and pause at the end.')]}]}];
+// New units go at the end so saved progress still lines up
+const U=(n,d,l)=>UNITS.push({n,d,l});
+const Ls=(n,mission,e)=>({n,mission,e});
+U('Joining in','Get into a group without barging in',[
+Ls('Joining a group','Add one comment to a group chat in person.',[
+C('How do you join in?','A few people are chatting about a film you’ve seen.',['Listen for a moment, then add: “That ending got me too.”','Interrupt with a totally different topic.','Stand behind them silently for ten minutes.'],'Tune in first, then add to what’s already being said.'),
+B('Build a way in','They’re playing a game you’d like to try.',['Mind','if','I','join','the','next','round?'],['never','go'],'A small, clear ask is easy to answer.'),
+C('Someone is left on the edge','You’re in the group and notice them hovering.',['“We’re talking about holidays. Got any plans?”','Pretend you haven’t seen them.','“Why are you just standing there?”'],'Catching them up lets them in.')]),
+Ls('Compliments','Give one genuine compliment about something a person did.',[
+C('Best reply to a compliment','“Your drawing is brilliant.”',['“Thank you, I worked hard on it.”','“No it’s awful.”','“Yeah, obviously.”'],'A simple thank you accepts the kindness.'),
+C('Which compliment lands best?','Your friend gave a talk.',['“The story at the start really pulled me in.”','“Fine, I guess.”','“Better than last time, which was bad.”'],'Specific praise feels real.'),
+S('Give a compliment aloud','“I really liked how you ___.”','Smile and look at them as you finish.')])]);
+U('Online and group chats','Texts, tone and drama',[
+Ls('Tone in texts','Re-read one message before sending and check how it could sound.',[
+C('A reply looks cold','Your friend texts just “k.”',['Ask: “All good? Couldn’t tell from the text.”','Assume they hate you.','Reply “k” back and stew.'],'Text hides tone, so check before you decide.'),
+C('The chat is mocking someone','It’s getting nasty.',['Don’t pile on, check on the person, and report it if it carries on.','Add a laughing emoji.','Screenshot it and spread it.'],'Quiet support and reporting both count as speaking up.'),
+B('Build a calm message','A misunderstanding is growing by text.',['Can','we','talk','about','this','in','person?'],['angry','block'],'Some things go better face to face.')])]);
+U('Family talks','Be heard at home',[
+Ls('Asking for something','Pick a calm moment to raise one small thing at home.',[
+C('When should you ask?','You want more freedom at weekends.',['When things are calm: “Can we find a time to talk about weekends?”','Mid-argument.','As they rush out the door.'],'Timing helps people listen.'),
+B('Build your request','',['Could','we','agree','on','a','plan','together?'],['demand','unfair'],'“Together” invites teamwork.'),
+M('Swap blame for clear words',[['“You never listen!”','“I’d like to finish what I’m saying.”'],['“You’re so unfair.”','“Can you explain the reason?”'],['“Leave me alone!”','“I need ten minutes, then we can talk.”']])])]);
+U('Pressure and feedback','Stay yourself when it’s awkward',[
+Ls('Peer pressure','Choose your own option once, even if others pick differently.',[
+C('Everyone is doing it','Friends push you to do something you think is risky.',['“Not for me. I’m heading off.”','Do it so they like you.','Say nothing and feel sick about it.'],'You can say no and leave.'),
+B('Build an exit line','',['I’m','going','to','sit','this','one','out.'],['fine','scared'],'Short and calm works.')]),
+Ls('Taking feedback','Ask someone for one tip on something you do.',[
+C('You get criticism','“Your part of the project was rushed.”',['“Which bit should I improve?”','“Yours was worse.”','“I’m useless.”'],'Asking for detail turns criticism into something you can use.'),
+C('The feedback is just mean','“You’re rubbish at everything.”',['“That’s not helpful. Tell me something specific or leave it.”','Believe all of it.','Insult them back.'],'You don’t have to accept insults as feedback.')])]);
+U('Big moments','Presentations and hard conversations',[
+Ls('Presenting','Say one thing in a class or meeting.',[
+C('You lose your place','Everyone is looking.',['Pause, breathe and say “Let me find that again.”','Run out of the room.','Apologise five times.'],'A calm pause looks far more confident than you think.'),
+S('Open a talk','“Today I want to tell you about ___, because ___.”','Slow down and pause after the first sentence.')]),
+Ls('Hard conversations','Write down the first line of something you’ve been putting off.',[
+C('Best way to begin','You feel a friend has been pulling away.',['“I’ve missed you lately. Is everything OK?”','“So you’ve dumped me?”','Send a vague sad post.'],'Start with what you noticed and care about.'),
+B('Build the opener','',['There’s','something','I’d','like','to','talk','about.'],['nothing','drama'],'This gives them a moment to get ready to listen.')])]);
+const L=UNITS.flatMap(u=>u.l);
+const KEY='speakup1';
+let st={xp:0,hearts:5,streak:0,last:'',done:[],notes:[]};
+const fresh=()=>({xp:0,coins:0,hearts:5,streak:0,last:'',heartDay:'',done:[],notes:[],freeze:0,own:[],skin:'',rewards:[],won:[],asked:0,tday:'',txp:0,mute:false,pet:'fox',premium:false,joined:false,adj:0,welcomed:false,name:'',adn:0});
+st=fresh();
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o){Object.assign(st,o);if(o.coins==null)st.coins=o.xp||0}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return d.toDateString()};
+const app=document.getElementById('app');
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function el(tag,cls,text,on){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(on)e.onclick=on;if(tag=='button')e.type='button';return e}
+const add=(...k)=>app.append(...k);
+let clock,ctl,ac;
+const PETS={fox:['Fizz the fox',0],panda:['Momo the panda',1],frog:['Ribbit the frog',2],bunny:['Bean the bunny',3],lion:['Leo the lion',4]};
+const KEYS=Object.keys(PETS);
+const petKey=k=>KEYS.includes(k)?k:'fox';
+function pet(key,size){
+ key=petKey(key);
+ const c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,e=(x,y,rx,ry,f)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"/>`,p=(d,f)=>`<path d="${d}" fill="${f}"/>`;
+ const ink='#1d1b4b',eyes=(y,dx=15)=>[-dx,dx].map(d=>c(50+d,y,6,ink)+c(52+d,y-2,2,'#fff')).join('');
+ const smile=y=>`<path d="M42 ${y}q8 9 16 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+ const art={
+  fox:p('M12 46L14 6L44 28Z','#f4762b')+p('M88 46L86 6L56 28Z','#f4762b')+p('M19 30L20 16L34 27Z',ink)+p('M81 30L80 16L66 27Z',ink)+e(50,56,40,36,'#f4762b')+p('M11 60Q30 58 50 76Q70 58 89 60Q80 92 50 93Q20 92 11 60Z','#fff4e6')+eyes(50)+e(50,69,7,5,ink)+smile(77),
+  panda:c(20,24,15,ink)+c(80,24,15,ink)+e(50,56,41,37,'#fff')+e(33,52,12,15,ink)+e(67,52,12,15,ink)+c(35,52,5,'#fff')+c(65,52,5,'#fff')+c(36,53,3,ink)+c(64,53,3,ink)+e(50,69,7,5,ink)+smile(76),
+  frog:c(27,28,18,'#4cc46a')+c(73,28,18,'#4cc46a')+e(50,60,43,33,'#4cc46a')+c(27,27,11,'#fff')+c(73,27,11,'#fff')+c(27,28,6,ink)+c(73,28,6,ink)+c(21,62,6,'#ff8fab')+c(79,62,6,'#ff8fab')+`<path d="M30 66q20 20 40 0" stroke="${ink}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  bunny:e(33,24,11,24,'#b9a7f5')+e(67,24,11,24,'#b9a7f5')+e(33,25,5,17,'#ffc2d6')+e(67,25,5,17,'#ffc2d6')+e(50,63,36,32,'#b9a7f5')+eyes(58,14)+e(50,70,5,4,'#e0467c')+smile(76),
+  lion:c(50,52,47,'#b5561c')+c(20,24,11,'#ffc94d')+c(80,24,11,'#ffc94d')+c(50,55,34,'#ffc94d')+e(50,70,17,13,'#fff4e6')+eyes(49,13)+e(50,64,7,5,ink)+smile(72)
+ };
+ const d=document.createElement('div');d.className='pet';d.style.width=d.style.height=size+'px';
+ d.setAttribute('role','img');d.setAttribute('aria-label',PETS[key][0]);
+ d.innerHTML=`<svg viewBox="0 0 100 100" width="100%" height="100%">${art[key]}</svg>`;
+ return d;
+}
+function meter(v,label){const m=el('div','meter'),i=el('i');i.style.width=v*100+'%';m.setAttribute('role','img');m.setAttribute('aria-label',Math.round(v*100)+'% of '+label);m.append(i);return m}
+function sfx(k){
+ if(st.mute)return;
+ try{
+  ac=ac||new AudioContext();ac.resume();
+  ({tap:[440],good:[523,784],bad:[220,165],win:[523,659,784,1047],buy:[988,1319]})[k].forEach((f,i)=>{
+   const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.1;
+   o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);
+   o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2);
+  });
+ }catch(e){}
+}
+function burst(n){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const box=el('div','confetti');box.setAttribute('aria-hidden','true');
+ for(let i=0;i<n;i++){const p=el('i');p.style.cssText=`left:${Math.random()*100}%;background:${['#ffc63d','#ff5c8a','#35d6a0','#5b9dff','#a46bff'][i%5]};animation-delay:${Math.random()*.3}s;--x:${Math.random()*160-80}px`;box.append(p)}
+ document.body.append(box);setTimeout(()=>box.remove(),2200);
+}
+function nav(tab){
+ const n=el('nav','nav');
+ [['learn','📚 Learn',home],['shop','🛍️ Shop',shop],['prizes','🏆 Prizes',prizes]].forEach(([k,t,f])=>{const b=el('button',k==tab?'on':'',t,f);if(k==tab)b.setAttribute('aria-current','page');n.append(b)});
+ app.append(n);
+}
+function clear(){ctl?.abort();clearInterval(clock);app.textContent='';scrollTo(0,0)}
+
+function welcome(){
+ clear();
+ const h=el('header','hud center');h.append(el('h1','','Welcome to Speak Up'),el('p','','Make your profile. No password, email or phone number needed.'));
+ const f=el('form'),i=el('input'),pets=el('div','pets'),go=el('button','btn','Start learning');
+ i.id='uname';i.maxLength=20;i.placeholder='Nickname (optional)';i.value=st.name;i.setAttribute('aria-label','Nickname');
+ KEYS.filter(k=>k!='lion').forEach(k=>{const b=el('button','opt'+(st.pet==k?' sel':''),null,()=>{st.pet=k;sfx('tap');pets.querySelectorAll('.opt').forEach(z=>{z.classList.toggle('sel',z==b);z.setAttribute('aria-pressed',z==b)})});b.setAttribute('aria-pressed',st.pet==k);b.append(pet(k,64),el('span','',PETS[k][0]));pets.append(b)});
+ go.type='submit';f.onsubmit=e=>{e.preventDefault();st.name=i.value.trim();st.welcomed=true;save();sfx('win');home()};
+ f.append(el('h2','sec','Your nickname'),i,el('h2','sec','Pick your buddy'),pets,go,el('p','soft','Your nickname stays on this device.'));
+ add(h,f);
+}
+// placeholder ads promoting the app itself; Premium hides them
+const ADS=[['Go Premium 👑','Unlimited hearts and no ads. Costs game coins only.','See Premium',()=>shop()]];
+function ad(){
+ if(st.premium)return;
+ const[t,d,l,f]=ADS[st.adn++%ADS.length],b=el('aside','box ad');
+ b.append(el('small','','EXAMPLE AD'),el('h3','',t),el('p','soft',d),el('button','buy',l,f));add(b);
+}
+function home(){
+ if(!st.welcomed)return welcome();
+ clear();
+ if(st.streak&&st.last!=day()&&st.last!=day(1)){
+  if(st.last==day(2)&&st.freeze){st.freeze--;st.last=day(1)}else st.streak=0;
+ }
+ if(st.heartDay!=day()){st.heartDay=day();st.hearts=Math.max(st.hearts,3)}
+ document.documentElement.dataset.skin=st.skin;
+ nav('learn');
+ const lvl=Math.floor(st.xp/50)+1,tx=st.tday==day()?st.txp:0;
+ const hud=el('header','hud'),r1=el('div','hrow'),badge=el('div','lvl',String(lvl)),mid=el('div','grow');
+ badge.append(el('small','','LEVEL'));
+ mid.append(el('h1','','Speak Up'),meter(st.xp%50/50,'XP to next level'),el('p','',(50-st.xp%50)+' XP to level '+(lvl+1)));
+ const snd=el('button','snd',st.mute?'🔇':'🔊',()=>{st.mute=!st.mute;save();snd.textContent=st.mute?'🔇':'🔊';snd.setAttribute('aria-pressed',st.mute);sfx('tap')});
+ snd.setAttribute('aria-label','Mute sounds');snd.setAttribute('aria-pressed',st.mute);
+ r1.append(badge,mid,snd);
+ const row=el('div','stats');
+ [['🔥',st.streak,'streak'],['⭐',st.xp,'XP'],['🪙',st.coins,'coins'],['❤️',st.premium?'∞':st.hearts,'hearts']].forEach(([i,v,n])=>{const c=el('div','stat');c.append(el('span','ico',i),el('b','',String(v)),el('small','',n));row.append(c)});
+ hud.append(r1,row);
+ const goal=el('div','box goal'),ring=el('div','ring',tx>=30?'🎁':Math.min(tx,30)+'/30'),gt=el('div','grow');
+ ring.style.setProperty('--p',Math.min(tx/30,1)*100+'%');
+ gt.append(el('h3','',tx>=30?'Daily goal smashed!':'Today’s goal'),el('p','soft',tx>=30?'Come back tomorrow to keep your streak.':'Earn 30 XP from lessons today.'));
+ goal.append(ring,gt);
+ const pip=el('div','pip');
+ pip.append(pet(st.pet,76),el('div','say',st.done.length==L.length?'You finished every lesson. Legend!':st.done.length?'Welcome back'+(st.name?', '+st.name:'')+'! Your next bubble is bouncing.':'Hi'+(st.name?' '+st.name:'')+', I’m '+PETS[petKey(st.pet)][0]+'! Tap the bouncing bubble to start.'));
+ add(hud,pip,goal);
+ ad();
+ let i=0;
+ UNITS.forEach((u,k)=>{
+  const h=el('div','unit u'+k%5);h.append(el('span','tag','UNIT '+(k+1)+' · '+u.l.filter(l=>st.done.includes(L.indexOf(l))).length+'/'+u.l.length));h.append(el('h2','',u.n),el('p','',u.d));add(h);
+  const path=el('div');
+  u.l.forEach(l=>{
+   const n=i++,done=st.done.includes(n),open=done||n==0||st.done.includes(n-1);
+   const b=el('button','node'+(done?' done':open?' next':''),null,()=>{sfx('tap');start(n)});b.disabled=!open;
+   const t=el('span');t.append(el('h3','',l.n),el('span','soft',done?'Practise again':open?'Start lesson':'Locked'));
+   b.append(el('span','bub',done?'⭐':open?String(n+1):'🔒'),t);path.append(b);
+  });
+  add(path);
+ });
+ if(st.notes.length){const d=el('div','box');d.append(el('h3','','Your brave moments'));st.notes.slice(-5).reverse().forEach(t=>d.append(el("p","","• "+t)));add(d)}
+ add(el('button','link','Reset my progress',function(){if(this.dataset.sure){if(st.joined)leave();st=fresh();save();home()}else{this.dataset.sure=1;this.textContent='Tap again to erase everything'}}));
+ save();
+}
+
+function start(n){
+ // with no hearts, replaying a finished lesson earns them back
+ if(st.hearts<1&&!st.premium&&!st.done.includes(n)){clear();add(el('h2','','Out of hearts'),el('p','soft',st.done.length?'Practise a finished lesson to earn hearts back, or come back tomorrow.':'Take a breather. You can refill and try again.'),el('button','btn',st.done.length?'Back to lessons':'Refill hearts',()=>{if(!st.done.length)st.hearts=5;home()}));return}
+ const run={n,i:0,q:[...L[n].e],total:L[n].e.length,right:0,miss:0,practice:st.done.includes(n)};
+ step(run);
+}
+
+function frame(run){
+ clear();
+ const top=el('div','top'),bar=el('div','bar'),f=el('i');
+ f.style.width=run.right/run.total*100+'%';bar.append(f);
+ const x=el('button','x','×',home);x.setAttribute('aria-label','Leave lesson');
+ top.append(x,bar,el('b','hearts','❤️ '+(st.premium?'∞':st.hearts)));add(top);
+ if(run.combo>1)add(el('div','combo','🔥 '+run.combo+' in a row!'));
+}
+
+function step(run){
+ if(!run.q.length)return finish(run);
+ if(st.hearts<1&&!st.premium&&!run.practice)return start(run.n);
+ const x=run.q[0];frame(run);
+ add(el('h2','',x.t=='m'?x.q:x.t=='s'?x.q:x.q));
+ if(x.s)add(el('div','say',x.s));
+ const check=el('button','btn','Check');check.disabled=true;
+ const result=(ok,why)=>{
+  check.remove();app.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  run.q.shift();
+  if(ok){run.right++;run.combo=(run.combo||0)+1;st.coins+=st.premium?4:2;save()}else run.combo=0;
+  sfx(ok?'good':'bad');
+  app.querySelector('.bar i').style.width=run.right/run.total*100+'%';
+  app.querySelector('.hearts').classList.toggle('shake',!ok);
+  if(ok)burst(18);
+  if(!ok){run.miss++;run.q.push(x);if(!run.practice&&!st.premium)st.hearts=Math.max(0,st.hearts-1);save();app.querySelector('.hearts').textContent='❤️ '+(st.premium?'∞':st.hearts)}
+  const fb=el('div','fb '+(ok?'ok':'no'));fb.setAttribute('role','status');
+  const yay=['Nice one!','Brilliant!','You nailed it!','Smooth!'][Math.random()*4|0];
+  fb.append(pet(st.pet,52),el('h3','',ok?yay+' +'+(st.premium?4:2)+' 🪙':'Not quite. You’ll see this again.'),el('p','',why));
+  const go=el('button','btn','Continue',()=>step(run));add(fb,go);go.focus({preventScroll:true});go.scrollIntoView({block:'nearest'});
+ };
+ if(x.t=='c'){
+  let pick;
+  shuf(x.o).forEach(o=>{const b=el('button','opt',o,()=>{pick=o;app.querySelectorAll('.opt').forEach(z=>z.classList.toggle('sel',z==b));check.disabled=false});add(b)});
+  check.onclick=()=>result(pick==x.o[0],(pick==x.o[0]?'':'Better: '+x.o[0]+' ')+x.w);add(check);
+ }else if(x.t=='b'){
+  const ans=el('div','tiles answer'),bank=el('div','tiles');add(el('p','soft','Tap the words in order.'),ans,bank);
+  shuf([...x.a,...x.x]).forEach(w=>{const b=el('button','opt',w,()=>{(b.parentNode==bank?ans:bank).append(b);check.disabled=!ans.children.length});bank.append(b)});
+  check.onclick=()=>{const ok=[...ans.children].map(c=>c.textContent).join(' ')==x.a.join(' ');result(ok,(ok?'':'One good answer: “'+x.a.join(' ')+'” ')+x.w)};add(check);
+ }else if(x.t=='m'){
+  add(el('p','soft','Tap one on the left, then its partner.'));
+  const g=el('div','pairs'),R=shuf(x.p.map((p,i)=>i));let sel=null,left=x.p.length;
+  const msg=el('p','soft');msg.setAttribute('role','status');
+  x.p.forEach((p,i)=>{
+   const a=el('button','opt',p[0],()=>{sel={i,a};g.querySelectorAll('.opt').forEach(z=>z.classList.toggle('sel',z==a))});
+   const j=R[i],b=el('button','opt',x.p[j][1],()=>{
+    if(!sel){msg.textContent='Pick one on the left first.';return}
+    if(sel.i==j){[sel.a,b].forEach(z=>{z.disabled=true;z.classList.add('gone');z.classList.remove('sel')});sel=null;msg.textContent='Match!';if(!--left)result(true,'All matched.')}
+    else msg.textContent='Not that one. Try again.';
+   });g.append(a,b);
+  });add(g,msg);
+ }else{
+  add(el('p','soft','Say it aloud twice. '+x.tip+' No mic needed, you’re the judge.'));
+  const t=el('div','timer','0:15');
+  const go=el('button','opt','▶ Start 15 second practice',()=>{let s=15;go.disabled=true;check.disabled=false;clearInterval(clock);clock=setInterval(()=>{t.textContent='0:'+String(--s).padStart(2,'0');if(!s){clearInterval(clock);go.disabled=false;go.textContent='▶ Go again'}},1000)});
+  add(t,go);check.textContent='I said it';
+  check.onclick=()=>{clearInterval(clock);result(true,'Saying it once makes it easier to say for real.')};add(check);
+ }
+}
+
+function finish(run){
+ const gain=10+(run.miss?0:5),was=Math.floor(st.xp/50);st.xp+=gain;st.coins+=st.premium?gain*2:gain;
+ if(st.tday!=day()){st.tday=day();st.txp=0}st.txp+=gain;
+ if(st.last!=day()){st.streak=st.last==day(1)?st.streak+1:1;st.last=day()}
+ if(run.practice)st.hearts=Math.min(5,st.hearts+2);
+ if(!st.done.includes(run.n))st.done.push(run.n);
+ save();sync();clear();
+ sfx('win');burst(70);
+ const hero=pet(st.pet,130);hero.classList.add('trophy');
+ add(hero,el('h1','center',Math.floor(st.xp/50)>was?'Level up! Level '+(Math.floor(st.xp/50)+1):run.miss?'Lesson complete!':'Perfect lesson!'),el('p','soft','+'+gain+' XP, +'+(st.premium?gain*2:gain)+' coins'+(run.miss?'':' with a no-mistakes bonus')+(run.practice?' and hearts topped up':'')));
+ const m=el('div','box');m.append(el('h3','','Real-life mission'),el('p','',L[run.n].mission));
+ const ta=el('textarea');ta.id='note';ta.placeholder='Done it? Write how it went (optional, saved only on this device)';ta.setAttribute('aria-label','How your mission went');
+ add(m,ta,el('button','btn','Continue',()=>{const v=ta.value.trim();if(v){st.notes.push(v);st.xp+=5;st.coins+=10;save()}home()}));
+ ad();
+}
+
+function head(tab,title,sub){clear();nav(tab);const h=el('header','hud');h.append(el('h1','',title),el('p','',sub));add(h)}
+function item(title,sub,label,off,on){
+ const d=el('div','box item'),t=el('div');t.append(el('h3','',title),el('p','soft',sub));
+ const b=el('button','buy',label,on);b.disabled=off;d.append(t,b);add(d);
+}
+const SKINS=[['gold','Gold colours',0],['sea','Lagoon colours',60],['berry','Berry colours',60],['forest','Forest colours',90]];
+const TITLES=[['🌱 Brave Beginner',40],['🎤 Voice Finder',120],['🦁 Lionheart',300]];
+function buy(cost,fn){if(st.coins<cost)return;st.coins-=cost;fn();sfx('buy');burst(30);save();const y=scrollY;shop();scrollTo(0,y)}
+function shop(){
+ head('shop','Shop','You have 🪙 '+st.coins+'. Earn coins from right answers, lessons and missions.');
+ const pr=el('div','box premium');
+ pr.append(el('h2','','👑 Premium'),el('p','',st.premium?'Premium is on. Enjoy!':'No ads, unlimited hearts, double coins, Leo the lion, and gold colours.'));
+ if(!st.premium){const b=el('button','btn',st.coins<500?'Unlock for 🪙 500 ('+(500-st.coins)+' to go)':'Unlock for 🪙 500',()=>buy(500,()=>{st.premium=true;st.skin='gold';document.documentElement.dataset.skin='gold';st.own.push('gold');sync()}));b.disabled=st.coins<500;pr.append(b,el('p','','Paid with game coins only. No real money.'))}
+ add(pr,el('h2','sec','Your mascot'));
+ const pets=el('div','pets');
+ KEYS.forEach(k=>{const locked=k=='lion'&&!st.premium,b=el('button','opt'+(st.pet==k?' sel':''),null,()=>{st.pet=k;save();sync();sfx('tap');const y=scrollY;shop();scrollTo(0,y)});b.disabled=locked;b.setAttribute('aria-pressed',st.pet==k);b.append(pet(k,64),el('span','',(locked?'👑 ':'')+PETS[k][0]));pets.append(b)});
+ add(pets,el('h2','sec','Power-ups'));
+ item('Refill hearts','Back to 5 hearts','🪙 30',st.premium||st.coins<30||st.hearts>=5,()=>buy(30,()=>st.hearts=5));
+ item('Streak freeze','Covers one missed day. You have '+st.freeze,'🪙 50',st.coins<50||st.freeze>=2,()=>buy(50,()=>st.freeze++));
+ add(el('h2','sec','Colours'));
+ SKINS.filter(([k])=>k!='gold'||st.premium).forEach(([k,n,c])=>{const has=st.own.includes(k);item(n,has?'Yours':'Changes the app’s colour',st.skin==k?'In use':has?'Use':'🪙 '+c,st.skin==k||(!has&&st.coins<c),()=>{const wear=()=>{st.skin=k;document.documentElement.dataset.skin=k};has?(wear(),save(),shop()):buy(c,()=>{st.own.push(k);wear()})})});
+ add(el('h2','sec','Titles'));
+ TITLES.forEach(([n,c])=>{const has=st.own.includes(n);item(n,'Shows in your prize cabinet',has?'Owned':'🪙 '+c,has||st.coins<c,()=>buy(c,()=>st.own.push(n)))});
+ add(el('h2','sec','Your own real-life prizes'),el('p','soft','Choose a treat, set a price, and claim it when you’ve earned it.'));
+ st.rewards.forEach((r,i)=>item(r.n,'A treat you set','🪙 '+r.c,st.coins<r.c,()=>buy(r.c,()=>{st.won.push(r.n);st.rewards.splice(i,1)})));
+ const f=el('form','box'),a=el('input'),c=el('select'),go=el('button','btn','Add prize');
+ a.id='rname';a.placeholder='e.g. Movie night';a.maxLength=50;a.required=true;a.setAttribute('aria-label','Prize name');
+ c.id='rcost';c.setAttribute('aria-label','Price in coins');[50,100,200,400].forEach(v=>{const o=el('option','','🪙 '+v);o.value=v;c.append(o)});
+ go.type='submit';f.append(a,c,go);f.onsubmit=e=>{e.preventDefault();const n=a.value.trim();if(n){st.rewards.push({n,c:+c.value});save();shop()}};add(f);
+}
+function prizes(){
+ head('prizes','Prize cabinet','Trophies unlock on their own as you practise.');
+ const n=st.done.length;
+ [['🥉','First words','Finish 1 lesson',n,1],['🥈','Warming up','Finish 5 lessons',n,5],['🥇','Smooth talker','Finish 10 lessons',n,10],['🏆','Course champion','Finish every lesson',n,L.length],['🔥','On a roll','Reach a 3 day streak',st.streak,3],['🚀','Brave in real life','Write up 3 missions',st.notes.length,3]].forEach(([i,t,d,v,g])=>{
+  const k='won:'+t;if(v>=g&&!st.own.includes(k)){st.own.push(k);save()}
+  const got=st.own.includes(k);item((got?i:'🔒')+' '+t,d,got?'Won':Math.min(v,g)+'/'+g,true);
+ });
+ const titles=TITLES.map(t=>t[0]).filter(t=>st.own.includes(t));
+ if(titles.length||st.won.length){const b=el('div','box');b.append(el('h3','','Bought with your coins'));[...titles,...st.won].forEach(t=>b.append(el('p','',t)));add(b)}
+}
+
+function sync(){}
+function leave(){}
+home();
+</script>
+
+</html>
