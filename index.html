@@ -104,6 +104,7 @@ body{background:radial-gradient(circle at 12% 8%,color-mix(in srgb,var(--main) 1
 :root[data-skin=gold]{--main:light-dark(#8a5a00,#ffd36b);--main-d:light-dark(#6b4500,#a8780f)}
 .ad{border-style:dashed}.ad small{font:800 11px var(--body);letter-spacing:.08em;color:var(--soft)}.ad .buy{margin-top:8px}.hud.center p{text-align:center}
 .owner{margin-bottom:4px}
+.tools{align-self:flex-start;display:flex;flex-direction:column;gap:6px}
 @keyframes fall{to{transform:translate(var(--x),105vh) rotate(720deg)}}
 @keyframes bounce{50%{transform:translateY(-9px)}}
 @keyframes float{50%{transform:translateY(-6px) rotate(-3deg)}}
@@ -202,10 +203,37 @@ S('Open a talk','“Today I want to tell you about ___, because ___.”','Slow d
 Ls('Hard conversations','Write down the first line of something you’ve been putting off.',[
 C('Best way to begin','You feel a friend has been pulling away.',['“I’ve missed you lately. Is everything OK?”','“So you’ve dumped me?”','Send a vague sad post.'],'Start with what you noticed and care about.'),
 B('Build the opener','',['There’s','something','I’d','like','to','talk','about.'],['nothing','drama'],'This gives them a moment to get ready to listen.')])]);
+U('Deeper friendships','Trust, jealousy and being yourself',[
+Ls('Building trust','Keep one small promise you made.',[
+C('A friend shares something private','Someone else asks what you two were talking about.',['“That’s theirs to tell, not mine.”','Tell them, but ask them to keep it quiet.','Drop big hints.'],'Keeping things private builds trust. If someone is in danger, tell a trusted adult.'),
+B('Build an honest line','',['I','can’t','make','it,','but','thanks','for','asking.'],['maybe','whatever'],'An honest answer beats cancelling at the last minute.')]),
+Ls('Feeling left out','Message one friend you haven’t spoken to in a while.',[
+C('Your friends met up without you','You saw it online.',['“Looked fun! Can I come next time?”','Post something mean.','Pretend you don’t care and ignore them for weeks.'],'Saying what you’d like gives them a chance to include you.'),
+M('Match the feeling to the words',[['Jealous','“I miss our time together.”'],['Hurt','“That comment upset me.”'],['Nervous','“I’m a bit unsure about going.”']])])]);
+U('Standing up','Back yourself and others',[
+Ls('Helping someone','Include someone who is on their own.',[
+C('Someone is being picked on','You don’t feel safe confronting the group.',['Check on them afterwards and tell a trusted adult.','Laugh along.','Film it and share it.'],'You can help without putting yourself in danger.'),
+B('Build a supportive line','',['Are','you','OK?','You','can','sit','with','us.'],['weird','alone'],'A small invitation can mean a lot.')])]);
+U('Crushes','Be brave and respectful',[
+Ls('Getting to know them','Have a normal, friendly chat with someone new.',[
+C('You like someone. First step?','You hardly know each other yet.',['Chat about something you both enjoy.','Follow them around.','Get friends to pester them.'],'Getting to know them comes first, and shows you who they really are.'),
+C('They give short answers and move away','You’ve tried chatting a couple of times.',['Give them space.','Message them again and again.','Ask why they’re being rude.'],'Notice how they respond. Nobody owes you a chat.')]),
+Ls('Asking them out','Practise your line aloud. Only use it when you feel ready.',[
+C('Which way of asking is best?','You’ve been getting on well.',['Privately: “Would you like to get a drink after school on Friday? No pressure.”','In front of everyone, so they can’t say no.','“You have to go out with me.”'],'Private, clear and easy to turn down.'),
+B('Build the question','',['Would','you','like','to','hang','out','sometime?'],['must','owe'],'Simple and honest is enough.'),
+S('Say it out loud','“I like spending time with you. Would you like to go out? It’s fine if not.”','Take a breath first. Nerves are normal.')]),
+Ls('Handling a no','Do something kind for yourself after a knock-back.',[
+C('They say no. Best reply?','“Sorry, I don’t feel that way.”',['“OK, thanks for being honest.”','“Why not? Give me a chance.”','“I didn’t even like you.”'],'Accepting it calmly respects them and you. Don’t ask again and again.'),
+C('What does the no mean?','You feel embarrassed and flat.',['It’s about this one match, not your worth.','Nobody will ever like me.','I should change everything about myself.'],'It stings, and that’s normal. Talking to someone you trust helps.'),
+C('Your friends say “keep trying”','They already said no.',['Respect the no and move on.','Send gifts until they give in.','Turn up wherever they are.'],'No means no. Pushing can frighten or upset someone.'),
+B('Build a graceful reply','',['No','worries,','thanks','for','telling','me.'],['but','why'],'Short and kind lets you both move on.')]),
+Ls('Turning someone down','Say one honest, kind “no thank you”.',[
+C('Someone asks you out and you don’t want to','You don’t want to hurt them.',['“Thanks for asking, but I don’t feel the same.”','“Maybe one day” when you mean no.','Laugh and tell everyone.'],'A clear, kind answer is fairer than leaving them hoping.'),
+C('They won’t accept it','They keep messaging and it worries you.',['Stop replying, save the messages and tell a trusted adult.','Say yes to make it stop.','Keep it to yourself.'],'You never have to say yes to keep someone calm. Get help.')])]);
 const L=UNITS.flatMap(u=>u.l);
 const KEY='speakup1';
 let st={xp:0,hearts:5,streak:0,last:'',done:[],notes:[]};
-const fresh=()=>({xp:0,coins:0,hearts:5,streak:0,last:'',heartDay:'',done:[],notes:[],freeze:0,own:[],skin:'',rewards:[],won:[],asked:0,tday:'',txp:0,mute:false,pet:'fox',premium:false,joined:false,adj:0,welcomed:false,name:'',adn:0});
+const fresh=()=>({xp:0,coins:0,hearts:5,streak:0,last:'',heartDay:'',done:[],notes:[],freeze:0,own:[],skin:'',rewards:[],won:[],asked:0,tday:'',txp:0,mute:false,pet:'fox',premium:false,joined:false,adj:0,welcomed:false,name:'',adn:0,theme:''});
 st=fresh();
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o){Object.assign(st,o);if(o.coins==null)st.coins=o.xp||0}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
@@ -215,6 +243,8 @@ const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1
 function el(tag,cls,text,on){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(on)e.onclick=on;if(tag=='button')e.type='button';return e}
 const add=(...k)=>app.append(...k);
 let clock,ctl,ac;
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':matchMedia('(prefers-color-scheme:dark)').matches};
+function applyTheme(){if(st.theme)document.documentElement.dataset.theme=st.theme}
 const PETS={fox:['Fizz the fox',0],panda:['Momo the panda',1],frog:['Ribbit the frog',2],bunny:['Bean the bunny',3],lion:['Leo the lion',4]};
 const KEYS=Object.keys(PETS);
 const petKey=k=>KEYS.includes(k)?k:'fox';
@@ -278,6 +308,7 @@ function ad(){
  b.append(el('small','','EXAMPLE AD'),el('h3','',t),el('p','soft',d),el('button','buy',l,f));add(b);
 }
 function home(){
+ applyTheme();
  if(!st.welcomed)return welcome();
  clear();
  if(st.streak&&st.last!=day()&&st.last!=day(1)){
@@ -292,7 +323,10 @@ function home(){
  mid.append(el('h1','','Speak Up'),meter(st.xp%50/50,'XP to next level'),el('p','',(50-st.xp%50)+' XP to level '+(lvl+1)));
  const snd=el('button','snd',st.mute?'🔇':'🔊',()=>{st.mute=!st.mute;save();snd.textContent=st.mute?'🔇':'🔊';snd.setAttribute('aria-pressed',st.mute);sfx('tap')});
  snd.setAttribute('aria-label','Mute sounds');snd.setAttribute('aria-pressed',st.mute);
- r1.append(badge,mid,snd);
+ const mode=el('button','snd',isDark()?'☀️':'🌙',()=>{st.theme=isDark()?'light':'dark';save();applyTheme();sfx('tap');mode.textContent=isDark()?'☀️':'🌙';mode.setAttribute('aria-label',isDark()?'Switch to light mode':'Switch to dark mode')});
+ mode.setAttribute('aria-label',isDark()?'Switch to light mode':'Switch to dark mode');
+ const tools=el('div','tools');tools.append(snd,mode);
+ r1.append(badge,mid,tools);
  const row=el('div','stats');
  [['🔥',st.streak,'streak'],['⭐',st.xp,'XP'],['🪙',st.coins,'coins'],['❤️',st.premium?'∞':st.hearts,'hearts']].forEach(([i,v,n])=>{const c=el('div','stat');c.append(el('span','ico',i),el('b','',String(v)),el('small','',n));row.append(c)});
  hud.append(r1,row);
